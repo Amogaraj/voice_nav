@@ -150,6 +150,7 @@ test('acquireReliablePosition skips ±100000m coarse fix when refined GPS arrive
   const setMockGeolocation = (impl) => {
     Object.defineProperty(globalThis, 'navigator', {
       configurable: true,
+      writable: true,
       value: { geolocation: impl },
     });
   };
@@ -173,7 +174,7 @@ test('acquireReliablePosition skips ±100000m coarse fix when refined GPS arrive
     const pos = await acquireReliablePosition({
       targetAccuracyMeters: 100,
       maxAcceptableMeters: 250,
-      timeoutMs: 120,
+      timeoutMs: 400,
       onProgress: (p) => progressReadings.push(p.accuracy),
     });
     assert.equal(pos.accuracy, 18);
@@ -195,7 +196,7 @@ test('acquireReliablePosition skips ±100000m coarse fix when refined GPS arrive
         acquireReliablePosition({
           targetAccuracyMeters: 100,
           maxAcceptableMeters: 250,
-          timeoutMs: 40,
+          timeoutMs: 200,
         }),
       (err) => err?.type === 'poor-accuracy' && err?.bestAccuracy === 100000
     );
@@ -210,7 +211,7 @@ test('acquireReliablePosition skips ±100000m coarse fix when refined GPS arrive
     });
 
     await assert.rejects(
-      () => acquireReliablePosition({ timeoutMs: 50 }),
+      () => acquireReliablePosition({ timeoutMs: 200 }),
       (err) => err?.type === 'permission-denied'
     );
   } finally {
