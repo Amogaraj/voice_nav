@@ -136,7 +136,11 @@ test('voiceInput handles SpeechRecognition lifecycle, interim preservation, and 
     stopListening({ graceful: false });
     assert.equal(secondInst.aborted, true);
   } finally {
-    globalThis.window = originalWindow;
+    if (originalWindow === undefined) {
+      delete globalThis.window;
+    } else {
+      globalThis.window = originalWindow;
+    }
   }
 });
 
@@ -212,6 +216,8 @@ test('acquireReliablePosition skips ±100000m coarse fix when refined GPS arrive
   } finally {
     if (navDesc) {
       Object.defineProperty(globalThis, 'navigator', navDesc);
+    } else {
+      delete globalThis.navigator;
     }
   }
 });
